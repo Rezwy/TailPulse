@@ -1,7 +1,8 @@
 import React, { useCallback, useState } from 'react'
-import { Alert, FlatList, Pressable, StyleSheet, Switch, Text, View } from 'react-native'
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useFocusEffect, useRouter } from 'expo-router'
+import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { WalletBar } from '@/components/WalletBar'
 import { AttributionFooter } from '@/components/AttributionFooter'
@@ -131,8 +132,13 @@ export default function WatchlistScreen() {
                 </View>
               </View>
 
-              <Pressable onPress={() => handleRemove(item)} hitSlop={8} style={styles.removePill}>
-                <Text style={styles.removeText}>Remove</Text>
+              <Pressable
+                onPress={() => handleRemove(item)}
+                hitSlop={8}
+                style={({ pressed }) => [styles.removeBtn, pressed && styles.pillPressed]}
+                accessibilityLabel={`Remove ${item.symbol} from watchlist`}
+              >
+                <Ionicons name="trash-outline" size={16} color={PALETTE.textSecondary} />
               </Pressable>
             </View>
 
@@ -140,12 +146,28 @@ export default function WatchlistScreen() {
               <Text style={styles.alertRule}>
                 Alert ≥ {item.minAnomalyRatioAlert.toFixed(1)}x Vol/Liq or +{item.minPriceChangeH1Alert}% 1h
               </Text>
-              <Switch
-                value={item.alertsEnabled}
-                onValueChange={(val) => handleToggleAlert(item, val)}
-                trackColor={{ false: PALETTE.surfacePressed, true: PALETTE.primary }}
-                thumbColor={PALETTE.canvas}
-              />
+              <Pressable
+                onPress={() => handleToggleAlert(item, !item.alertsEnabled)}
+                style={({ pressed }) => [
+                  styles.alertTogglePill,
+                  item.alertsEnabled && styles.alertTogglePillActive,
+                  pressed && styles.pillPressed,
+                ]}
+              >
+                <Ionicons
+                  name={item.alertsEnabled ? 'notifications' : 'notifications-off-outline'}
+                  size={13}
+                  color={item.alertsEnabled ? PALETTE.primary : PALETTE.textSecondary}
+                />
+                <Text
+                  style={[
+                    styles.alertToggleText,
+                    item.alertsEnabled && styles.alertToggleTextActive,
+                  ]}
+                >
+                  {item.alertsEnabled ? 'Alert On' : 'Alert Off'}
+                </Text>
+              </Pressable>
             </View>
           </Pressable>
         )}
@@ -260,16 +282,16 @@ const styles = StyleSheet.create({
     color: PALETTE.textSecondary,
     fontVariant: ['tabular-nums'],
   },
-  removePill: {
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
+  removeBtn: {
+    width: 34,
+    height: 34,
     borderRadius: RADII.pill,
-    backgroundColor: PALETTE.negativeSoft,
+    backgroundColor: PALETTE.canvas,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  removeText: {
-    fontFamily: FONTS.semiBold,
-    color: PALETTE.negative,
-    fontSize: 12,
+  pillPressed: {
+    opacity: 0.75,
   },
   rowBottom: {
     flexDirection: 'row',
@@ -282,6 +304,26 @@ const styles = StyleSheet.create({
     color: PALETTE.textSecondary,
     fontVariant: ['tabular-nums'],
     flex: 1,
+  },
+  alertTogglePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: PALETTE.canvas,
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 6,
+  },
+  alertTogglePillActive: {
+    backgroundColor: PALETTE.textPrimary,
+  },
+  alertToggleText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    color: PALETTE.textSecondary,
+  },
+  alertToggleTextActive: {
+    color: PALETTE.canvas,
   },
   emptyBox: {
     flex: 1,
