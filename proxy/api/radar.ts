@@ -1,11 +1,11 @@
-import { getRadarFeed } from '../src/coingecko.ts';
+import { getRadarFeed } from '../src/coingecko.js';
 import {
   EDGE_CACHE_HEADER,
   corsOptionsResponse,
   errorResponse,
   jsonResponse,
-} from '../src/http.ts';
-import type { RadarMode } from '../src/types.ts';
+} from '../src/http.js';
+import type { RadarMode } from '../src/types.js';
 
 const VALID_MODES = new Set<RadarMode>(['anomalies', 'trending', 'new']);
 

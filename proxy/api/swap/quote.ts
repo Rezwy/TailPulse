@@ -3,8 +3,8 @@ import {
   errorResponse,
   jsonResponse,
   parseJsonBody,
-} from '../../src/http.ts';
-import type { SwapQuoteRequest } from '../../src/types.ts';
+} from '../../src/http.js';
+import type { SwapQuoteRequest } from '../../src/types.js';
 
 const WSOL_MINT = 'So11111111111111111111111111111111111111112';
 const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;

@@ -1,5 +1,5 @@
-import type { RadarItem, RadarMode, TokenRiskDetail } from './types.ts';
-import { computeAnomalyRatio, computeHealthScore } from './scoring.ts';
+import type { RadarItem, RadarMode, TokenRiskDetail } from './types.js';
+import { computeAnomalyRatio, computeHealthScore } from './scoring.js';
 
 interface SeedPool {
   poolAddress: string;

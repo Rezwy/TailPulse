@@ -3,7 +3,7 @@ import {
   corsOptionsResponse,
   errorResponse,
   parseJsonBody,
-} from '../src/http.ts';
+} from '../src/http.js';
 
 export type SolanaNetwork = 'mainnet' | 'devnet';
 

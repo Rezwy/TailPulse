@@ -1,4 +1,4 @@
-import { corsOptionsResponse, jsonResponse } from '../src/http.ts';
+import { corsOptionsResponse, jsonResponse } from '../src/http.js';
 
 export async function OPTIONS(): Promise<Response> {
   return corsOptionsResponse();

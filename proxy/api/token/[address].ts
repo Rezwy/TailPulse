@@ -1,10 +1,10 @@
-import { getTokenRiskDetail } from '../../src/coingecko.ts';
+import { getTokenRiskDetail } from '../../src/coingecko.js';
 import {
   EDGE_CACHE_HEADER,
   corsOptionsResponse,
   errorResponse,
   jsonResponse,
-} from '../../src/http.ts';
+} from '../../src/http.js';
 
 const BASE58_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 

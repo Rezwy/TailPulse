@@ -1,4 +1,4 @@
-import type { HealthLabel, HealthScoreResult } from './types.ts';
+import type { HealthLabel, HealthScoreResult } from './types.js';
 
 export interface HealthScoreInput {
   liquidityUsd: number;

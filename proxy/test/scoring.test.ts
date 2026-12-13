@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeAnomalyRatio, computeHealthScore } from '../src/scoring.ts';
+import { computeAnomalyRatio, computeHealthScore } from '../src/scoring.js';
 
 test('computeAnomalyRatio handles normal and zero/invalid liquidity', () => {
   assert.equal(computeAnomalyRatio(250_000, 100_000), 2.5);

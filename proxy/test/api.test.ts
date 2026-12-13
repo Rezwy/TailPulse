@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GET as getHealth } from '../api/health.ts';
-import { GET as getRadar } from '../api/radar.ts';
-import { GET as getToken } from '../api/token/[address].ts';
-import { POST as postRpc, isRpcMethodAllowed } from '../api/rpc.ts';
-import { POST as postQuote } from '../api/swap/quote.ts';
+import { GET as getHealth } from '../api/health.js';
+import { GET as getRadar } from '../api/radar.js';
+import { GET as getToken } from '../api/token/[address].js';
+import { POST as postRpc, isRpcMethodAllowed } from '../api/rpc.js';
+import { POST as postQuote } from '../api/swap/quote.js';
 
 test('GET /api/health returns service status without leaking keys', async () => {
   const res = await getHealth();

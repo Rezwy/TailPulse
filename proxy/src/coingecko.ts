@@ -1,6 +1,6 @@
-import type { RadarItem, RadarMode, RadarResponse, TokenRiskDetail } from './types.ts';
-import { computeAnomalyRatio, computeHealthScore } from './scoring.ts';
-import { getMockRadarItems, getMockTokenDetail } from './mock-data.ts';
+import type { RadarItem, RadarMode, RadarResponse, TokenRiskDetail } from './types.js';
+import { computeAnomalyRatio, computeHealthScore } from './scoring.js';
+import { getMockRadarItems, getMockTokenDetail } from './mock-data.js';
 
 const COINGECKO_BASE_URL = 'https://pro-api.coingecko.com/api/v3';
 const ATTRIBUTION = 'Data by Coingecko API';

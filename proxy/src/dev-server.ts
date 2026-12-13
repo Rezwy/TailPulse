@@ -1,11 +1,11 @@
 import http from 'node:http';
-import * as healthHandler from '../api/health.ts';
-import * as radarHandler from '../api/radar.ts';
-import * as tokenHandler from '../api/token/[address].ts';
-import * as quoteHandler from '../api/swap/quote.ts';
-import * as txHandler from '../api/swap/tx.ts';
-import * as rpcHandler from '../api/rpc.ts';
-import { errorResponse } from './http.ts';
+import * as healthHandler from '../api/health.js';
+import * as radarHandler from '../api/radar.js';
+import * as tokenHandler from '../api/token/[address].js';
+import * as quoteHandler from '../api/swap/quote.js';
+import * as txHandler from '../api/swap/tx.js';
+import * as rpcHandler from '../api/rpc.js';
+import { errorResponse } from './http.js';
 
 type RouteModule = {
   GET?: (req: Request) => Promise<Response>;
