@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   },
   filterTextActive: {
     fontFamily: FONTS.bold,
-    color: PALETTE.onPrimary,
+    color: PALETTE.canvas,
   },
   listContent: {
     paddingHorizontal: SPACING.lg,

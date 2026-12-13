@@ -109,7 +109,7 @@ export function RadarCard({ item, isWatched, onPress, onToggleWatch }: RadarCard
               ]}
             >
               {isLoading ? (
-                <ActivityIndicator size="small" color={isPrimary ? PALETTE.onPrimary : PALETTE.primary} />
+                <ActivityIndicator size="small" color={isPrimary ? PALETTE.onPrimary : PALETTE.canvas} />
               ) : (
                 <Text
                   style={[styles.quickBuyText, isPrimary ? styles.quickBuyTextPrimary : styles.quickBuyTextSecondary]}
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     backgroundColor: PALETTE.primary,
   },
   quickBuySecondary: {
-    backgroundColor: PALETTE.primarySoft,
+    backgroundColor: PALETTE.textPrimary,
   },
   quickBuyPressed: {
     opacity: 0.85,
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     color: PALETTE.onPrimary,
   },
   quickBuyTextSecondary: {
-    color: PALETTE.primary,
+    color: PALETTE.canvas,
   },
   txErrorText: {
     fontFamily: FONTS.semiBold,

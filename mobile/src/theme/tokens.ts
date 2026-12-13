@@ -1,19 +1,19 @@
 export const PALETTE = {
-  canvas: '#09090B',
-  surface: '#131316',
-  surfacePressed: '#1C1C21',
-  borderSubtle: '#27272A',
-  textPrimary: '#FAFAFA',
-  textSecondary: '#71717A',
+  canvas: '#FFFFFF',
+  surface: '#F4F4F5',
+  surfacePressed: '#E4E4E7',
+  borderSubtle: '#E4E4E7',
+  textPrimary: '#09090B',
+  textSecondary: '#52525B',
   primary: '#F59E0B',
-  primarySoft: 'rgba(245, 158, 11, 0.14)',
+  primarySoft: 'rgba(245, 158, 11, 0.16)',
   onPrimary: '#09090B',
-  positive: '#22C55E',
-  positiveSoft: 'rgba(34, 197, 94, 0.14)',
-  warning: '#F59E0B',
-  warningSoft: 'rgba(245, 158, 11, 0.14)',
-  negative: '#EF4444',
-  negativeSoft: 'rgba(239, 68, 68, 0.14)',
+  positive: '#16A34A',
+  positiveSoft: 'rgba(22, 163, 74, 0.14)',
+  warning: '#B45309',
+  warningSoft: 'rgba(245, 158, 11, 0.16)',
+  negative: '#DC2626',
+  negativeSoft: 'rgba(220, 38, 38, 0.12)',
 } as const
 
 export const FONTS = {
@@ -26,10 +26,10 @@ export const FONTS = {
 } as const
 
 export const AVATAR_TINTS = [
-  { bg: 'rgba(245, 158, 11, 0.16)', text: '#F59E0B' },
-  { bg: 'rgba(250, 250, 250, 0.10)', text: '#FAFAFA' },
-  { bg: 'rgba(34, 197, 94, 0.16)', text: '#22C55E' },
-  { bg: 'rgba(161, 161, 170, 0.16)', text: '#FAFAFA' },
+  { bg: 'rgba(245, 158, 11, 0.18)', text: '#B45309' },
+  { bg: 'rgba(9, 9, 11, 0.08)', text: '#09090B' },
+  { bg: 'rgba(22, 163, 74, 0.16)', text: '#15803D' },
+  { bg: 'rgba(113, 113, 122, 0.14)', text: '#3F3F46' },
 ] as const
 
 export const SPACING = {

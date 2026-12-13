@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   presetTextActive: {
-    color: PALETTE.onPrimary,
+    color: PALETTE.canvas,
   },
   quoteBox: {
     backgroundColor: PALETTE.canvas,
