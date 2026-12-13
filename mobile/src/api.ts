@@ -10,7 +10,9 @@ import type {
 export function getProxyBaseUrl(): string {
   const raw = process.env.EXPO_PUBLIC_PROXY_URL?.trim();
   if (!raw) {
-    return Platform.OS === 'web' ? 'http://localhost:3001' : 'http://10.0.2.2:3001';
+    return Platform.OS === 'web'
+      ? 'http://localhost:3001'
+      : 'https://tailpulse-proxy.vercel.app';
   }
   return raw.replace(/\/+$/, '');
 }
