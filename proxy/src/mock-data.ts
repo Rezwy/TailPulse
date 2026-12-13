@@ -242,6 +242,7 @@ export function getMockTokenDetail(tokenAddress: string): TokenRiskDetail {
     symbol: seed.symbol,
     name: seed.name,
     logoUrl: null,
+    decimals: 6,
     dex: seed.dex,
     priceUsd: seed.priceUsd,
     priceChangeH1: seed.priceChangeH1,

@@ -59,6 +59,7 @@ interface CgTokenInfoPayload {
       address?: string;
       name?: string;
       symbol?: string;
+      decimals?: number | string | null;
       image_url?: string | null;
       gt_score?: number | string | null;
       holders?: { count?: number | string | null } | null;
@@ -351,6 +352,7 @@ export async function getTokenRiskDetail(tokenAddress: string): Promise<TokenRis
     symbol: infoAttrs?.symbol || fallbackSymbol,
     name: infoAttrs?.name || infoAttrs?.symbol || fallbackSymbol,
     logoUrl: infoAttrs?.image_url ?? null,
+    decimals: toNullableNum(infoAttrs?.decimals),
     dex,
     priceUsd: toNum(poolAttrs?.base_token_price_usd, 0),
     priceChangeH1: toNum(poolAttrs?.price_change_percentage?.h1, 0),

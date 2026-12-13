@@ -6,6 +6,7 @@ export const PALETTE = {
   textPrimary: '#09090B',
   textSecondary: '#52525B',
   primary: '#F59E0B',
+  primaryText: '#B45309',
   primarySoft: 'rgba(245, 158, 11, 0.16)',
   onPrimary: '#09090B',
   positive: '#16A34A',
@@ -42,9 +43,9 @@ export const SPACING = {
 } as const
 
 export const RADII = {
-  sm: 8,
-  md: 12,
-  card: 16,
+  sm: 10,
+  md: 14,
+  card: 20,
   pill: 999,
 } as const
 
@@ -57,14 +58,13 @@ export const TYPOGRAPHY = {
   },
   screenTitle: {
     fontFamily: FONTS.extraBold,
-    fontSize: 24,
-    letterSpacing: -0.5,
+    fontSize: 22,
+    letterSpacing: -0.4,
   },
   tokenTicker: {
-    fontFamily: FONTS.black,
-    fontSize: 16,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase' as const,
+    fontFamily: FONTS.bold,
+    fontSize: 15,
+    letterSpacing: 0.2,
   },
   metricValue: {
     fontFamily: FONTS.bold,
@@ -72,7 +72,7 @@ export const TYPOGRAPHY = {
     fontVariant: ['tabular-nums' as const],
   },
   microLabel: {
-    fontFamily: FONTS.regular,
+    fontFamily: FONTS.medium,
     fontSize: 12,
   },
 } as const

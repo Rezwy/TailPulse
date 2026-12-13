@@ -54,6 +54,7 @@ export interface TokenRiskDetail {
   symbol: string;
   name: string;
   logoUrl: string | null;
+  decimals: number | null;
   dex: string;
   priceUsd: number;
   priceChangeH1: number;
@@ -93,6 +94,7 @@ export interface WatchlistEntry {
   tokenAddress: string;
   symbol: string;
   name: string;
+  logoUrl?: string | null;
   dex: string;
   addedAt: string;
   lastPriceUsd: number;

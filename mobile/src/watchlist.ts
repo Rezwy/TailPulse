@@ -22,6 +22,7 @@ export async function toggleWatchlistItem(item: {
   tokenAddress: string;
   symbol: string;
   name: string;
+  logoUrl?: string | null;
   dex: string;
   priceUsd: number;
 }): Promise<{ entries: WatchlistEntry[]; added: boolean }> {
@@ -38,6 +39,7 @@ export async function toggleWatchlistItem(item: {
     tokenAddress: item.tokenAddress,
     symbol: item.symbol,
     name: item.name,
+    logoUrl: item.logoUrl ?? null,
     dex: item.dex,
     addedAt: new Date().toISOString(),
     lastPriceUsd: item.priceUsd,
@@ -49,6 +51,26 @@ export async function toggleWatchlistItem(item: {
   const next = [entry, ...current];
   await saveWatchlist(next);
   return { entries: next, added: true };
+}
+
+export async function syncWatchlistLogos(
+  entries: WatchlistEntry[],
+  radarItems: RadarItem[],
+): Promise<WatchlistEntry[]> {
+  const byToken = new Map(radarItems.map((r) => [r.tokenAddress, r]));
+  let changed = false;
+  const next = entries.map((entry) => {
+    const match = byToken.get(entry.tokenAddress);
+    if (match && !entry.logoUrl && match.logoUrl) {
+      changed = true;
+      return { ...entry, logoUrl: match.logoUrl };
+    }
+    return entry;
+  });
+  if (changed) {
+    await saveWatchlist(next);
+  }
+  return next;
 }
 
 export async function updateWatchlistAlert(

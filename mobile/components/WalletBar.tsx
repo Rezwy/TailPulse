@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { useMobileWallet } from '@wallet-ui/react-native-web3js'
 import { useAccountGetBalance } from '@/features/account/use-account-get-balance'
@@ -43,6 +43,12 @@ export function WalletBar() {
       }
     } catch (err) {
       console.warn('[WalletBar] MWA action error:', err)
+      if (Platform.OS === 'web') {
+        Alert.alert(
+          'Android MWA Required',
+          'Mobile Wallet Adapter connects to Phantom or Solflare on Android APK builds.',
+        )
+      }
     } finally {
       setBusy(false)
     }
@@ -51,7 +57,11 @@ export function WalletBar() {
   return (
     <View style={styles.container}>
       <View style={styles.brandRow}>
-        <View style={styles.pulseDot} />
+        <Image
+          source={require('@/assets/images/splash-icon.png')}
+          style={styles.brandLogo}
+          accessibilityLabel="TailPulse logo"
+        />
         <Text style={styles.brand}>TAILPULSE</Text>
       </View>
 
@@ -94,8 +104,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.md,
-    borderBottomWidth: 1,
-    borderBottomColor: PALETTE.borderSubtle,
     backgroundColor: PALETTE.canvas,
   },
   brandRow: {
@@ -103,11 +111,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: SPACING.sm,
   },
-  pulseDot: {
-    width: 8,
-    height: 8,
+  brandLogo: {
+    width: 28,
+    height: 28,
     borderRadius: RADII.pill,
-    backgroundColor: PALETTE.primary,
   },
   brand: {
     ...TYPOGRAPHY.brandHeader,
@@ -140,7 +147,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.lg,
     paddingVertical: SPACING.sm,
     borderRadius: RADII.pill,
-    minHeight: 36,
+    minHeight: 34,
     justifyContent: 'center',
   },
   walletPillConnected: {
@@ -168,7 +175,7 @@ const styles = StyleSheet.create({
   },
   balanceText: {
     fontFamily: FONTS.bold,
-    color: PALETTE.primary,
+    color: PALETTE.primaryText,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },

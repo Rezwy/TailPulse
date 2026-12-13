@@ -1,12 +1,12 @@
 import React from 'react'
 import { Tabs } from 'expo-router'
-import { Text } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FONTS, PALETTE, SPACING } from '@/src/theme/tokens'
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets()
-  const bottomInset = Math.max(SPACING.sm, insets.bottom)
+  const bottomInset = Math.max(SPACING.xl, insets.bottom)
 
   return (
     <Tabs
@@ -16,15 +16,16 @@ export default function TabsLayout() {
           backgroundColor: PALETTE.canvas,
           borderTopColor: PALETTE.borderSubtle,
           borderTopWidth: 1,
-          height: 60 + bottomInset,
+          height: 62 + bottomInset,
           paddingTop: SPACING.sm,
           paddingBottom: bottomInset,
         },
         tabBarItemStyle: {
-          paddingVertical: SPACING.xs,
+          paddingVertical: 0,
+          justifyContent: 'center',
         },
         tabBarIconStyle: {
-          height: 22,
+          marginTop: 0,
           marginBottom: 2,
         },
         tabBarActiveTintColor: PALETTE.textPrimary,
@@ -33,6 +34,7 @@ export default function TabsLayout() {
           fontFamily: FONTS.bold,
           fontSize: 12,
           lineHeight: 16,
+          includeFontPadding: false,
         },
       }}
     >
@@ -40,8 +42,12 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: 'Radar',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontFamily: FONTS.bold, fontSize: 16, lineHeight: 20 }}>◉</Text>
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'pulse' : 'pulse-outline'}
+              size={22}
+              color={focused ? PALETTE.textPrimary : PALETTE.textSecondary}
+            />
           ),
         }}
       />
@@ -49,8 +55,12 @@ export default function TabsLayout() {
         name="watchlist"
         options={{
           title: 'Watchlist',
-          tabBarIcon: ({ color }) => (
-            <Text style={{ color, fontFamily: FONTS.bold, fontSize: 16, lineHeight: 20 }}>★</Text>
+          tabBarIcon: ({ focused }) => (
+            <Ionicons
+              name={focused ? 'star' : 'star-outline'}
+              size={21}
+              color={focused ? PALETTE.textPrimary : PALETTE.textSecondary}
+            />
           ),
         }}
       />

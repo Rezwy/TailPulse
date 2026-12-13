@@ -1,6 +1,6 @@
-import React from 'react'
-import { StyleSheet, Text, View } from 'react-native'
-import { FONTS, getAvatarTint, RADII } from '@/src/theme/tokens'
+import React, { useState } from 'react'
+import { Image, StyleSheet, Text, View } from 'react-native'
+import { FONTS, getAvatarTint, PALETTE } from '@/src/theme/tokens'
 
 function getTickerInitials(symbol: string): string {
   const clean = symbol.replace(/[^a-zA-Z0-9]/g, '').toUpperCase()
@@ -8,25 +8,60 @@ function getTickerInitials(symbol: string): string {
   return clean.slice(0, 2)
 }
 
-export function TokenAvatar({ symbol }: { symbol: string }) {
+export function TokenAvatar({
+  symbol,
+  logoUrl,
+  size = 40,
+}: {
+  symbol: string
+  logoUrl?: string | null
+  size?: number
+}) {
+  const [imgFailed, setImgFailed] = useState(false)
   const tint = getAvatarTint(symbol)
+  const radius = size / 2
+
+  if (logoUrl && !imgFailed) {
+    return (
+      <Image
+        source={{ uri: logoUrl }}
+        onError={() => setImgFailed(true)}
+        style={[
+          styles.image,
+          { width: size, height: size, borderRadius: radius },
+        ]}
+      />
+    )
+  }
+
   return (
-    <View style={[styles.avatar, { backgroundColor: tint.bg }]}>
-      <Text style={[styles.avatarText, { color: tint.text }]}>{getTickerInitials(symbol)}</Text>
+    <View
+      style={[
+        styles.avatar,
+        {
+          width: size,
+          height: size,
+          borderRadius: radius,
+          backgroundColor: tint.bg,
+        },
+      ]}
+    >
+      <Text style={[styles.avatarText, { color: tint.text, fontSize: Math.round(size * 0.34) }]}>
+        {getTickerInitials(symbol)}
+      </Text>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
+  image: {
+    backgroundColor: PALETTE.surfacePressed,
+  },
   avatar: {
-    width: 36,
-    height: 36,
-    borderRadius: RADII.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
     fontFamily: FONTS.extraBold,
-    fontSize: 12,
   },
 })

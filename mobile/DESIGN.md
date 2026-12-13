@@ -1,29 +1,30 @@
 # DESIGN.md — TailPulse (Black–White–Gold Mobile Architecture)
 
 ## 1. Visual Philosophy
-- **Reference:** High-contrast OLED-friendly Solana terminal (Obsidian Black + Carbon Surface + Electric Gold), spacious, thumb-friendly, zero drop shadows.
+- **Reference:** Sleek Phantom-inspired layout on a Crisp White Canvas (`#FFFFFF` + Elevated Zinc `#F4F4F5` + Obsidian Black `#09090B` + Electric Gold `#F59E0B`), spacious 2-row token cards so tickers never truncate, thumb-friendly, zero drop shadows.
 - **Grid System:** Strict 4px / 8px base increment (`4, 8, 12, 16, 20, 24`). No arbitrary spacing numbers like `13px` or `17px`.
 - **Card Geometry & Stroke Discipline:**
-  - Outer cards use `borderRadius: 16`, `backgroundColor: surface`, and a single thin `1px` border (`borderSubtle: #27272A`).
+  - Grouped list cards and stacked swap panels use `borderRadius: 20`, `backgroundColor: surface` (`#F4F4F5`), with hairline row dividers (`borderSubtle: #E4E4E7`).
   - **NO drop shadows** (`shadow*` / `elevation` forbidden).
   - **NO strokes on inner elements or columns:** inner badges, filter pills, quick-buy buttons (`borderRadius: 999`), metric columns, and avatar circles MUST NOT have `borderWidth` strokes.
 
 ## 2. Color Tokens (Centralized in `src/theme/tokens.ts`)
-- `canvas`: `#09090B` (Obsidian Black — main screen background)
-- `surface`: `#131316` (Carbon Surface — card background & inactive pills)
-- `surfacePressed`: `#1C1C21` (Pressed/elevated neutral fill)
-- `borderSubtle`: `#27272A` (1px card border & structural screen header/tab divider)
-- `textPrimary`: `#FAFAFA` (Pure Crisp White — token tickers, 1h volume, active filter tab fill/text)
-- `textSecondary`: `#71717A` (Muted Zinc — `1H VOL`, `LIQUIDITY`, DEX labels)
-- `primary`: `#F59E0B` (Electric Gold — primary CTA `BUY 0.02 SOL`, live pulse dot, `CAUTION` status 45–69)
-- `primarySoft`: `rgba(245, 158, 11, 0.14)` (Soft gold fill for secondary quick-buy pill & active toggles)
+- `canvas`: `#FFFFFF` (Crisp White — main screen background)
+- `surface`: `#F4F4F5` (Zinc-100 — grouped token list card, swap cards, & inactive pills)
+- `surfacePressed`: `#E4E4E7` (Pressed/elevated neutral fill)
+- `borderSubtle`: `#E4E4E7` (1px hairline row divider & tab bar top separator)
+- `textPrimary`: `#09090B` (Obsidian Black — token tickers, prices, active pills, secondary CTA)
+- `textSecondary`: `#52525B` (Zinc-600 — sub-labels, liquidity, DEX labels)
+- `primary`: `#F59E0B` (Electric Gold — primary CTA, swap divider badge)
+- `primaryText`: `#B45309` (Deep Amber — high-contrast gold text on light surfaces)
+- `primarySoft`: `rgba(245, 158, 11, 0.16)` (Soft gold fill for route badges)
 - `onPrimary`: `#09090B` (Obsidian Black text inside Electric Gold buttons)
-- `positive`: `#22C55E` (Emerald — `SAFE` badge ≥ 70 & positive 1h delta)
-- `positiveSoft`: `rgba(34, 197, 94, 0.14)`
-- `warning`: `#F59E0B` (Electric Gold — `CAUTION` badge 45–69 & Devnet indicator)
-- `warningSoft`: `rgba(245, 158, 11, 0.14)`
-- `negative`: `#EF4444` (Signal Red — `HIGH RISK` badge < 45 & negative 1h delta)
-- `negativeSoft`: `rgba(239, 68, 68, 0.14)`
+- `positive`: `#16A34A` (Emerald — `SAFE` badge ≥ 70 & positive 1h delta)
+- `positiveSoft`: `rgba(22, 163, 74, 0.14)`
+- `warning`: `#B45309` (Deep Amber — `CAUTION` badge 45–69 & Devnet indicator)
+- `warningSoft`: `rgba(245, 158, 11, 0.16)`
+- `negative`: `#DC2626` (Signal Red — `HIGH RISK` badge < 45 & negative 1h delta)
+- `negativeSoft`: `rgba(220, 38, 38, 0.12)`
 
 ## 3. Typography & Numeric Rules (`Urbanist` Everywhere)
 - **Font Family:** `Urbanist` across all `<Text>` elements (`Urbanist_400Regular`, `Urbanist_500Medium`, `Urbanist_600SemiBold`, `Urbanist_700Bold`, `Urbanist_800ExtraBold`, `Urbanist_900Black`).

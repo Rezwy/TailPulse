@@ -1,27 +1,37 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { healthBgColor, healthColor, healthDisplayLabel } from '@/src/theme'
+import { Ionicons } from '@expo/vector-icons'
+import { healthColor, healthDisplayLabel } from '@/src/theme'
 import { FONTS, PALETTE, RADII, SPACING, TYPOGRAPHY } from '@/src/theme/tokens'
 import { formatAgeHours, formatUsd } from '@/src/format'
 import type { TokenRiskDetail } from '@/src/types'
 
-function authorityBadge(disabled: boolean | null): { text: string; color: string } {
-  if (disabled === true) return { text: 'Revoked', color: PALETTE.positive }
-  if (disabled === false) return { text: 'Active', color: PALETTE.negative }
-  return { text: 'Unverified', color: PALETTE.warning }
+function authorityState(disabled: boolean | null): {
+  text: string
+  color: string
+  icon: 'checkmark-circle' | 'alert-circle' | 'help-circle'
+} {
+  if (disabled === true) {
+    return { text: 'Revoked', color: PALETTE.positive, icon: 'checkmark-circle' }
+  }
+  if (disabled === false) {
+    return { text: 'Active', color: PALETTE.negative, icon: 'alert-circle' }
+  }
+  return { text: 'Unverified', color: PALETTE.primaryText, icon: 'help-circle' }
 }
 
 export function HealthGauge({ detail }: { detail: TokenRiskDetail }) {
   const { healthScore } = detail
-  const accent = healthColor(healthScore.label)
-  const badgeBg = healthBgColor(healthScore.label)
+  const dotColor = healthColor(healthScore.label)
+  const isHighRisk = healthScore.label === 'HIGH_RISK'
+  const barColor = isHighRisk ? PALETTE.negative : PALETTE.primary
 
   const liqFdvPct =
     detail.fdvUsd && detail.fdvUsd > 0 ? `${((detail.liquidityUsd / detail.fdvUsd) * 100).toFixed(1)}%` : '—'
   const totalTx = detail.buysH24 + detail.sellsH24
   const buyPct = totalTx > 0 ? `${Math.round((detail.buysH24 / totalTx) * 100)}% Buys` : '—'
-  const mintInfo = authorityBadge(detail.mintAuthorityDisabled)
-  const freezeInfo = authorityBadge(detail.freezeAuthorityDisabled)
+  const mintInfo = authorityState(detail.mintAuthorityDisabled)
+  const freezeInfo = authorityState(detail.freezeAuthorityDisabled)
 
   return (
     <View style={styles.card}>
@@ -29,18 +39,23 @@ export function HealthGauge({ detail }: { detail: TokenRiskDetail }) {
         <View style={styles.scoreCol}>
           <Text style={styles.kicker}>Liquidity Health</Text>
           <View style={styles.scoreLine}>
-            <Text style={[styles.scoreBig, { color: accent }]}>{healthScore.total}</Text>
+            <Text style={[styles.scoreBig, isHighRisk && { color: PALETTE.negative }]}>
+              {healthScore.total}
+            </Text>
             <Text style={styles.scoreMax}>/ 100</Text>
           </View>
         </View>
 
-        <View style={[styles.labelPill, { backgroundColor: badgeBg }]}>
-          <Text style={[styles.labelText, { color: accent }]}>{healthDisplayLabel(healthScore.label)}</Text>
+        <View style={[styles.labelPill, isHighRisk && { backgroundColor: PALETTE.negativeSoft }]}>
+          <View style={[styles.statusDot, { backgroundColor: dotColor }]} />
+          <Text style={[styles.labelText, isHighRisk && { color: PALETTE.negative }]}>
+            {healthDisplayLabel(healthScore.label)}
+          </Text>
         </View>
       </View>
 
       <View style={styles.barTrack}>
-        <View style={[styles.barFill, { width: `${healthScore.total}%`, backgroundColor: accent }]} />
+        <View style={[styles.barFill, { width: `${healthScore.total}%`, backgroundColor: barColor }]} />
       </View>
 
       <View style={styles.grid}>
@@ -70,17 +85,24 @@ export function HealthGauge({ detail }: { detail: TokenRiskDetail }) {
 
         <View style={styles.cell}>
           <Text style={styles.cellLabel}>Authorities ({healthScore.breakdown.authoritySafety}/25)</Text>
-          <Text style={[styles.cellSubStrong, { color: mintInfo.color }]}>Mint: {mintInfo.text}</Text>
-          <Text style={[styles.cellSubStrong, { color: freezeInfo.color }]}>Freeze: {freezeInfo.text}</Text>
+          <View style={styles.authRow}>
+            <Ionicons name={mintInfo.icon} size={14} color={mintInfo.color} />
+            <Text style={styles.authText}>Mint: {mintInfo.text}</Text>
+          </View>
+          <View style={styles.authRow}>
+            <Ionicons name={freezeInfo.icon} size={14} color={freezeInfo.color} />
+            <Text style={styles.authText}>Freeze: {freezeInfo.text}</Text>
+          </View>
         </View>
       </View>
 
       {healthScore.warnings.length > 0 ? (
         <View style={styles.warningsBox}>
           {healthScore.warnings.map((w) => (
-            <Text key={w} style={styles.warningText}>
-              • {w}
-            </Text>
+            <View key={w} style={styles.warningRow}>
+              <Ionicons name="alert-circle" size={15} color={PALETTE.primary} />
+              <Text style={styles.warningText}>{w}</Text>
+            </View>
           ))}
         </View>
       ) : null}
@@ -93,8 +115,6 @@ export function HealthGauge({ detail }: { detail: TokenRiskDetail }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: PALETTE.surface,
-    borderColor: PALETTE.borderSubtle,
-    borderWidth: 1,
     borderRadius: RADII.card,
     padding: SPACING.lg,
     gap: SPACING.md,
@@ -119,6 +139,7 @@ const styles = StyleSheet.create({
   scoreBig: {
     fontFamily: FONTS.black,
     fontSize: 32,
+    color: PALETTE.textPrimary,
     fontVariant: ['tabular-nums'],
   },
   scoreMax: {
@@ -128,13 +149,23 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   labelPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: PALETTE.canvas,
     paddingHorizontal: SPACING.md,
-    paddingVertical: SPACING.xs,
+    paddingVertical: 6,
+    borderRadius: RADII.pill,
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
     borderRadius: RADII.pill,
   },
   labelText: {
     fontFamily: FONTS.bold,
     fontSize: 12,
+    color: PALETTE.textPrimary,
   },
   barTrack: {
     height: 8,
@@ -173,19 +204,31 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },
-  cellSubStrong: {
+  authRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  authText: {
     fontFamily: FONTS.bold,
     fontSize: 12,
+    color: PALETTE.textPrimary,
   },
   warningsBox: {
-    backgroundColor: PALETTE.warningSoft,
+    backgroundColor: PALETTE.canvas,
     borderRadius: RADII.md,
     padding: SPACING.md,
     gap: SPACING.xs,
   },
+  warningRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
   warningText: {
+    flex: 1,
     fontFamily: FONTS.semiBold,
-    color: PALETTE.warning,
+    color: PALETTE.textPrimary,
     fontSize: 12,
   },
   disclaimer: {

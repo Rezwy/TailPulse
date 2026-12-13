@@ -1,125 +1,115 @@
 import React from 'react'
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
 import { TokenAvatar } from '@/components/TokenAvatar'
 import { useQuickSwap } from '@/src/hooks/useQuickSwap'
 import { healthBgColor, healthColor, healthDisplayLabel } from '@/src/theme'
-import { FONTS, PALETTE, RADII, SPACING, TYPOGRAPHY } from '@/src/theme/tokens'
+import { FONTS, PALETTE, RADII, SPACING } from '@/src/theme/tokens'
 import { formatPct, formatUsd } from '@/src/format'
 import type { RadarItem } from '@/src/types'
 
-const QUICK_BUY_AMOUNTS = [0.02, 0.05] as const
+const QUICK_BUY_SOL = 0.02
 
 interface RadarCardProps {
   item: RadarItem
   isWatched: boolean
+  isFirst?: boolean
+  isLast?: boolean
   onPress: () => void
   onToggleWatch: () => void
 }
 
 function formatDexName(dex: string): string {
   const trimmed = dex.trim()
-  if (!trimmed) return 'Solana DEX'
+  if (!trimmed) return 'DEX'
   return trimmed
     .split(/[-_\s]+/)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())
     .join(' ')
 }
 
-export function RadarCard({ item, isWatched, onPress, onToggleWatch }: RadarCardProps) {
-  const { isDevnet, executing, executingAmount, txSignature, txError, getExplorerUrl, executeSwap } = useQuickSwap()
+export function RadarCard({ item, isWatched, isFirst = false, isLast = false, onPress, onToggleWatch }: RadarCardProps) {
+  const { isDevnet, executing, txSignature, txError, getExplorerUrl, executeSwap } = useQuickSwap()
 
   const isPositive = item.priceChangeH1 >= 0
   const badgeColor = healthColor(item.quickHealthLabel)
   const badgeBg = healthBgColor(item.quickHealthLabel)
 
   return (
-    <View style={styles.card}>
-      <Pressable onPress={onPress} style={({ pressed }) => [styles.mainArea, pressed && styles.mainAreaPressed]}>
+    <View
+      style={[
+        styles.rowCard,
+        isFirst && styles.rowFirst,
+        isLast && styles.rowLast,
+        !isLast && styles.rowDivider,
+      ]}
+    >
+      <Pressable onPress={onPress} style={({ pressed }) => [styles.mainTouch, pressed && styles.rowPressed]}>
         <View style={styles.topRow}>
-          <View style={styles.identity}>
-            <TokenAvatar symbol={item.symbol} />
+          <TokenAvatar symbol={item.symbol} logoUrl={item.logoUrl} size={42} />
 
-            <View style={styles.titleCol}>
-              <Text style={styles.ticker} numberOfLines={1}>
-                ${item.symbol.toUpperCase()}
-              </Text>
-              <Text style={styles.dexLabel} numberOfLines={1}>
-                {formatDexName(item.dex)} · {formatUsd(item.priceUsd)}
-              </Text>
-            </View>
+          <View style={styles.identityCol}>
+            <Text style={styles.ticker} numberOfLines={1}>
+              {item.symbol.toUpperCase()}
+            </Text>
+            <Text style={styles.subLine} numberOfLines={1}>
+              {formatDexName(item.dex)} · {formatUsd(item.liquidityUsd)} Liq
+            </Text>
           </View>
 
-          <View style={styles.rightCluster}>
-            <View style={[styles.healthPill, { backgroundColor: badgeBg }]}>
-              <Text style={[styles.healthText, { color: badgeColor }]}>
-                {healthDisplayLabel(item.quickHealthLabel)} {item.quickHealthScore}
-              </Text>
-            </View>
-
-            <Pressable
-              hitSlop={8}
-              onPress={onToggleWatch}
-              style={styles.starBtn}
-              accessibilityLabel={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
-            >
-              <Text style={[styles.starText, isWatched && styles.starActive]}>{isWatched ? '★' : '☆'}</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={styles.metricsRow}>
-          <View style={styles.metricCol}>
-            <Text style={styles.metricLabel}>1H VOL</Text>
-            <View style={styles.metricValueLine}>
-              <Text style={styles.metricPrimary}>{formatUsd(item.volumeH1Usd)}</Text>
-              <Text style={[styles.metricSub, item.anomalyRatio >= 1.5 && { color: PALETTE.primary }]}>
-                {item.anomalyRatio.toFixed(2)}x
-              </Text>
-            </View>
-          </View>
-
-          <View style={[styles.metricCol, styles.metricColRight]}>
-            <Text style={styles.metricLabel}>LIQUIDITY · 1H</Text>
-            <View style={styles.metricValueLine}>
-              <Text style={styles.metricPrimary}>{formatUsd(item.liquidityUsd)}</Text>
-              <Text style={[styles.metricSub, { color: isPositive ? PALETTE.positive : PALETTE.negative }]}>
-                {formatPct(item.priceChangeH1)}
-              </Text>
-            </View>
+          <View style={styles.priceCol}>
+            <Text style={styles.priceText}>{formatUsd(item.priceUsd)}</Text>
+            <Text style={[styles.pctText, { color: isPositive ? PALETTE.positive : PALETTE.negative }]}>
+              {formatPct(item.priceChangeH1)} 1h
+            </Text>
           </View>
         </View>
       </Pressable>
 
-      <View style={styles.quickBuyRow}>
-        {QUICK_BUY_AMOUNTS.map((amount, index) => {
-          const isPrimary = index === 0
-          const isLoading = executingAmount === amount
-          return (
-            <Pressable
-              key={amount}
-              disabled={executing}
-              onPress={() => {
-                void executeSwap({ tokenAddress: item.tokenAddress, solAmount: amount })
-              }}
-              style={({ pressed }) => [
-                styles.quickBuyPill,
-                isPrimary ? styles.quickBuyPrimary : styles.quickBuySecondary,
-                pressed && styles.quickBuyPressed,
-                executing && !isLoading && styles.quickBuyDisabled,
-              ]}
-            >
-              {isLoading ? (
-                <ActivityIndicator size="small" color={isPrimary ? PALETTE.onPrimary : PALETTE.canvas} />
-              ) : (
-                <Text
-                  style={[styles.quickBuyText, isPrimary ? styles.quickBuyTextPrimary : styles.quickBuyTextSecondary]}
-                >
-                  {isDevnet ? `TEST ${amount} SOL` : `BUY ${amount} SOL`}
-                </Text>
-              )}
-            </Pressable>
-          )
-        })}
+      <View style={styles.bottomRow}>
+        <View style={styles.badgesGroup}>
+          <View style={[styles.scorePill, { backgroundColor: badgeBg }]}>
+            <Text style={[styles.scoreText, { color: badgeColor }]}>
+              {healthDisplayLabel(item.quickHealthLabel)} {item.quickHealthScore}
+            </Text>
+          </View>
+
+          <View style={styles.ratioPill}>
+            <Text style={styles.ratioText}>{item.anomalyRatio.toFixed(1)}x Vol</Text>
+          </View>
+        </View>
+
+        <View style={styles.actionsGroup}>
+          <Pressable
+            hitSlop={8}
+            onPress={onToggleWatch}
+            style={styles.starBtn}
+            accessibilityLabel={isWatched ? 'Remove from watchlist' : 'Add to watchlist'}
+          >
+            <Ionicons
+              name={isWatched ? 'star' : 'star-outline'}
+              size={18}
+              color={isWatched ? PALETTE.primaryText : PALETTE.textSecondary}
+            />
+          </Pressable>
+
+          <Pressable
+            disabled={executing}
+            onPress={() => {
+              void executeSwap({ tokenAddress: item.tokenAddress, solAmount: QUICK_BUY_SOL })
+            }}
+            style={({ pressed }) => [styles.quickPill, pressed && styles.quickPressed]}
+            accessibilityLabel={`Quick buy ${QUICK_BUY_SOL} SOL of ${item.symbol}`}
+          >
+            {executing ? (
+              <ActivityIndicator size="small" color={PALETTE.canvas} />
+            ) : (
+              <Text style={styles.quickText}>
+                {isDevnet ? 'Test Sign' : `Buy ${QUICK_BUY_SOL} SOL`}
+              </Text>
+            )}
+          </Pressable>
+        </View>
       </View>
 
       {txError ? <Text style={styles.txErrorText}>{txError}</Text> : null}
@@ -136,146 +126,125 @@ export function RadarCard({ item, isWatched, onPress, onToggleWatch }: RadarCard
 }
 
 const styles = StyleSheet.create({
-  card: {
+  rowCard: {
     backgroundColor: PALETTE.surface,
-    borderColor: PALETTE.borderSubtle,
-    borderWidth: 1,
-    borderRadius: RADII.card,
-    padding: SPACING.lg,
-    gap: SPACING.md,
+    paddingHorizontal: SPACING.lg,
+    paddingVertical: SPACING.md,
+    gap: SPACING.sm,
   },
-  mainArea: {
-    gap: SPACING.md,
-    borderRadius: RADII.md,
+  rowFirst: {
+    borderTopLeftRadius: RADII.card,
+    borderTopRightRadius: RADII.card,
   },
-  mainAreaPressed: {
-    backgroundColor: PALETTE.surfacePressed,
+  rowLast: {
+    borderBottomLeftRadius: RADII.card,
+    borderBottomRightRadius: RADII.card,
+  },
+  rowDivider: {
+    borderBottomWidth: 1,
+    borderBottomColor: PALETTE.borderSubtle,
+  },
+  mainTouch: {
+    borderRadius: RADII.sm,
+  },
+  rowPressed: {
+    opacity: 0.72,
   },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: SPACING.sm,
-  },
-  identity: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: SPACING.md,
-    flex: 1,
-    minWidth: 0,
   },
-  titleCol: {
+  identityCol: {
     flex: 1,
     minWidth: 0,
-    gap: SPACING.xs,
+    gap: 2,
   },
   ticker: {
-    ...TYPOGRAPHY.tokenTicker,
+    fontFamily: FONTS.extraBold,
+    fontSize: 16,
     color: PALETTE.textPrimary,
   },
-  dexLabel: {
-    ...TYPOGRAPHY.microLabel,
+  subLine: {
+    fontFamily: FONTS.medium,
+    fontSize: 12,
     color: PALETTE.textSecondary,
     fontVariant: ['tabular-nums'],
   },
-  rightCluster: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: SPACING.sm,
+  priceCol: {
+    alignItems: 'flex-end',
+    gap: 2,
   },
-  healthPill: {
-    borderRadius: RADII.pill,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
+  priceText: {
+    fontFamily: FONTS.bold,
+    fontSize: 15,
+    color: PALETTE.textPrimary,
+    fontVariant: ['tabular-nums'],
   },
-  healthText: {
+  pctText: {
     fontFamily: FONTS.bold,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },
-  starBtn: {
-    paddingHorizontal: SPACING.xs,
-    paddingVertical: SPACING.xs,
-  },
-  starText: {
-    fontFamily: FONTS.bold,
-    color: PALETTE.textSecondary,
-    fontSize: 18,
-  },
-  starActive: {
-    color: PALETTE.primary,
-  },
-  metricsRow: {
+  bottomRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
-    alignItems: 'flex-end',
-    gap: SPACING.md,
+    gap: SPACING.sm,
+    paddingTop: 2,
   },
-  metricCol: {
+  badgesGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: SPACING.xs,
   },
-  metricColRight: {
-    alignItems: 'flex-end',
-  },
-  metricLabel: {
-    fontFamily: FONTS.regular,
-    color: PALETTE.textSecondary,
-    fontSize: 12,
-    letterSpacing: 0.4,
-  },
-  metricValueLine: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: SPACING.sm,
-  },
-  metricPrimary: {
-    fontFamily: FONTS.bold,
-    color: PALETTE.textPrimary,
-    fontSize: 16,
-    fontVariant: ['tabular-nums'],
-  },
-  metricSub: {
-    fontFamily: FONTS.bold,
-    color: PALETTE.textSecondary,
-    fontSize: 12,
-    fontVariant: ['tabular-nums'],
-  },
-  quickBuyRow: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-  },
-  quickBuyPill: {
-    flex: 1,
-    minHeight: 40,
+  scorePill: {
     borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 4,
+  },
+  scoreText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    fontVariant: ['tabular-nums'],
+  },
+  ratioPill: {
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 4,
+    backgroundColor: PALETTE.surfacePressed,
+  },
+  ratioText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
+    color: PALETTE.primaryText,
+    fontVariant: ['tabular-nums'],
+  },
+  actionsGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+  },
+  starBtn: {
+    padding: 4,
+  },
+  quickPill: {
+    backgroundColor: PALETTE.textPrimary,
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.md,
+    paddingVertical: 6,
+    minWidth: 88,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: SPACING.sm,
-    paddingHorizontal: SPACING.md,
   },
-  quickBuyPrimary: {
-    backgroundColor: PALETTE.primary,
-  },
-  quickBuySecondary: {
-    backgroundColor: PALETTE.textPrimary,
-  },
-  quickBuyPressed: {
+  quickPressed: {
     opacity: 0.85,
   },
-  quickBuyDisabled: {
-    opacity: 0.55,
-  },
-  quickBuyText: {
-    fontFamily: FONTS.extraBold,
-    fontSize: 13,
-    letterSpacing: 0.3,
-    fontVariant: ['tabular-nums'],
-  },
-  quickBuyTextPrimary: {
-    color: PALETTE.onPrimary,
-  },
-  quickBuyTextSecondary: {
+  quickText: {
+    fontFamily: FONTS.bold,
+    fontSize: 11,
     color: PALETTE.canvas,
+    fontVariant: ['tabular-nums'],
   },
   txErrorText: {
     fontFamily: FONTS.semiBold,

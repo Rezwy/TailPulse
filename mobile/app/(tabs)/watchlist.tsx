@@ -10,7 +10,7 @@ import { fetchRadar } from '@/src/api'
 import { FONTS, PALETTE, RADII, SPACING, TYPOGRAPHY } from '@/src/theme/tokens'
 import { formatUsd, shortAddress } from '@/src/format'
 import type { WatchlistEntry } from '@/src/types'
-import { findTriggeredAlerts, loadWatchlist, toggleWatchlistItem, updateWatchlistAlert } from '@/src/watchlist'
+import { findTriggeredAlerts, loadWatchlist, syncWatchlistLogos, toggleWatchlistItem, updateWatchlistAlert } from '@/src/watchlist'
 
 export default function WatchlistScreen() {
   const router = useRouter()
@@ -19,14 +19,28 @@ export default function WatchlistScreen() {
   const [lastCheckMsg, setLastCheckMsg] = useState<string | null>(null)
   const [isMock, setIsMock] = useState(false)
 
-  const reload = useCallback(async () => {
-    setEntries(await loadWatchlist())
-  }, [])
-
   useFocusEffect(
     useCallback(() => {
-      void reload()
-    }, [reload]),
+      let active = true
+      void loadWatchlist().then(async (loaded) => {
+        if (!active) return
+        setEntries(loaded)
+        if (loaded.some((e) => !e.logoUrl)) {
+          try {
+            const radar = await fetchRadar('anomalies')
+            if (!active) return
+            setIsMock(radar.isMock)
+            const synced = await syncWatchlistLogos(loaded, radar.items)
+            if (active) setEntries(synced)
+          } catch {
+            // Keep locally loaded watchlist if network is offline
+          }
+        }
+      })
+      return () => {
+        active = false
+      }
+    }, []),
   )
 
   const handleToggleAlert = async (entry: WatchlistEntry, val: boolean) => {
@@ -107,7 +121,7 @@ export default function WatchlistScreen() {
           >
             <View style={styles.rowTop}>
               <View style={styles.identity}>
-                <TokenAvatar symbol={item.symbol} />
+                <TokenAvatar symbol={item.symbol} logoUrl={item.logoUrl} size={40} />
 
                 <View style={styles.titleCol}>
                   <Text style={styles.symbol}>${item.symbol.toUpperCase()}</Text>
@@ -129,8 +143,8 @@ export default function WatchlistScreen() {
               <Switch
                 value={item.alertsEnabled}
                 onValueChange={(val) => handleToggleAlert(item, val)}
-                trackColor={{ false: PALETTE.surfacePressed, true: PALETTE.primarySoft }}
-                thumbColor={item.alertsEnabled ? PALETTE.primary : PALETTE.textSecondary}
+                trackColor={{ false: PALETTE.surfacePressed, true: PALETTE.primary }}
+                thumbColor={PALETTE.canvas}
               />
             </View>
           </Pressable>
@@ -212,8 +226,6 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: PALETTE.surface,
-    borderColor: PALETTE.borderSubtle,
-    borderWidth: 1,
     borderRadius: RADII.card,
     padding: SPACING.lg,
     gap: SPACING.md,

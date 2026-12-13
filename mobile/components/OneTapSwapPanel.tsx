@@ -1,20 +1,32 @@
 import React, { useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useQuery } from '@tanstack/react-query'
+import { Ionicons } from '@expo/vector-icons'
 import * as Haptics from 'expo-haptics'
 import { LAMPORTS_PER_SOL } from '@solana/web3.js'
+import { TokenAvatar } from '@/components/TokenAvatar'
 import { fetchSwapQuote } from '@/src/api'
+import { formatTokenAmount, formatUsd } from '@/src/format'
 import { useQuickSwap } from '@/src/hooks/useQuickSwap'
-import { FONTS, PALETTE, RADII, SPACING, TYPOGRAPHY } from '@/src/theme/tokens'
+import { FONTS, PALETTE, RADII, SPACING } from '@/src/theme/tokens'
 
 const PRESET_SOL_AMOUNTS = [0.01, 0.05, 0.1, 0.25]
 
 interface OneTapSwapPanelProps {
   tokenAddress: string
   symbol: string
+  logoUrl?: string | null
+  decimals?: number | null
+  priceUsd?: number
 }
 
-export function OneTapSwapPanel({ tokenAddress, symbol }: OneTapSwapPanelProps) {
+export function OneTapSwapPanel({
+  tokenAddress,
+  symbol,
+  logoUrl,
+  decimals,
+  priceUsd,
+}: OneTapSwapPanelProps) {
   const [solAmount, setSolAmount] = useState<number>(0.05)
   const { account, isDevnet, executing, txSignature, txError, getExplorerUrl, executeSwap, clearStatus } =
     useQuickSwap()
@@ -48,17 +60,19 @@ export function OneTapSwapPanel({ tokenAddress, symbol }: OneTapSwapPanelProps) 
     })
   }
 
-  return (
-    <View style={styles.card}>
-      <View style={styles.headerRow}>
-        <Text style={styles.title}>One-Tap Swap</Text>
-        <View style={[styles.routePill, isDevnet && styles.routePillDevnet]}>
-          <Text style={[styles.routeTag, isDevnet && styles.routeTagDevnet]}>
-            {isDevnet ? 'Devnet MWA' : 'Jupiter'}
-          </Text>
-        </View>
-      </View>
+  const formattedOut = quoteQuery.data
+    ? formatTokenAmount(quoteQuery.data.outAmount, decimals)
+    : null
+  const estUsd =
+    formattedOut && formattedOut.numeric !== null && priceUsd && priceUsd > 0
+      ? `~${formatUsd(formattedOut.numeric * priceUsd)}`
+      : null
+  const impactPct = quoteQuery.data ? Number(quoteQuery.data.priceImpactPct) * 100 : 0
+  const highImpact = Number.isFinite(impactPct) && impactPct >= 3
+  const medImpact = Number.isFinite(impactPct) && impactPct >= 1 && impactPct < 3
 
+  return (
+    <View style={styles.wrap}>
       <View style={styles.presetsRow}>
         {PRESET_SOL_AMOUNTS.map((amt) => {
           const active = solAmount === amt
@@ -74,34 +88,76 @@ export function OneTapSwapPanel({ tokenAddress, symbol }: OneTapSwapPanelProps) 
         })}
       </View>
 
-      {isDevnet ? (
-        <View style={styles.quoteBox}>
-          <Text style={styles.quoteMuted}>
-            Devnet mode active. Jupiter swaps require Mainnet liquidity; tap below to test live MWA signing with 0.001
-            SOL.
-          </Text>
+      <View style={styles.swapStack}>
+        <View style={styles.legCard}>
+          <View style={styles.legHeader}>
+            <Text style={styles.legLabel}>You Pay</Text>
+            <View style={[styles.routePill, isDevnet && styles.routePillDevnet]}>
+              <Text style={[styles.routeTag, isDevnet && styles.routeTagDevnet]}>
+                {isDevnet ? 'Devnet MWA' : 'Jupiter Route'}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.legMain}>
+            <Text style={styles.bigAmount}>{solAmount}</Text>
+            <View style={styles.tokenPill}>
+              <TokenAvatar symbol="SOL" size={24} />
+              <Text style={styles.tokenPillText}>SOL</Text>
+            </View>
+          </View>
         </View>
-      ) : (
-        <View style={styles.quoteBox}>
-          {quoteQuery.isLoading ? (
+
+        <View style={styles.swapIconBadge}>
+          <Ionicons name="swap-vertical" size={18} color={PALETTE.onPrimary} />
+        </View>
+
+        <View style={styles.legCard}>
+          <View style={styles.legHeader}>
+            <Text style={styles.legLabel}>You Receive</Text>
+            {estUsd ? <Text style={styles.estUsd}>{estUsd}</Text> : null}
+          </View>
+
+          {isDevnet ? (
+            <Text style={styles.devnetNote}>
+              Devnet active — tap below to verify native MWA signing with 0.001 SOL.
+            </Text>
+          ) : quoteQuery.isLoading ? (
             <View style={styles.quoteLoading}>
               <ActivityIndicator size="small" color={PALETTE.primary} />
-              <Text style={styles.quoteMuted}>Fetching Jupiter quote…</Text>
+              <Text style={styles.quoteMuted}>Quoting best route…</Text>
             </View>
           ) : quoteQuery.isError ? (
-            <Text style={styles.quoteError}>Quote unavailable: {(quoteQuery.error as Error).message}</Text>
-          ) : quoteQuery.data ? (
-            <View style={styles.quoteStats}>
-              <Text style={styles.quoteText}>
-                Est. Output ({symbol} raw): {Number(quoteQuery.data.outAmount).toLocaleString()}
+            <Text style={styles.quoteError}>
+              {(quoteQuery.error as Error).message}
+            </Text>
+          ) : formattedOut ? (
+            <View style={styles.legMain}>
+              <Text style={styles.bigAmount} numberOfLines={1}>
+                {formattedOut.display}
               </Text>
-              <Text style={styles.quoteSub}>
-                Price Impact {(Number(quoteQuery.data.priceImpactPct) * 100).toFixed(2)}% · Slippage 1.5%
-              </Text>
+              <View style={styles.tokenPill}>
+                <TokenAvatar symbol={symbol} logoUrl={logoUrl} size={24} />
+                <Text style={styles.tokenPillText}>{symbol.toUpperCase()}</Text>
+              </View>
             </View>
           ) : null}
         </View>
-      )}
+      </View>
+
+      {!isDevnet && quoteQuery.data ? (
+        <View style={styles.metaRow}>
+          <Text
+            style={[
+              styles.metaText,
+              highImpact && { color: PALETTE.negative, fontFamily: FONTS.bold },
+              medImpact && { color: PALETTE.warning, fontFamily: FONTS.semiBold },
+            ]}
+          >
+            {highImpact ? `High Price Impact ${impactPct.toFixed(2)}%` : `Price Impact ${impactPct.toFixed(2)}%`}
+          </Text>
+          <Text style={styles.metaText}>Slippage 1.5%</Text>
+        </View>
+      ) : null}
 
       <Pressable
         disabled={executing}
@@ -114,11 +170,11 @@ export function OneTapSwapPanel({ tokenAddress, symbol }: OneTapSwapPanelProps) 
           <Text style={styles.ctaText}>
             {!account
               ? isDevnet
-                ? 'CONNECT & TEST SIGN (0.001 SOL)'
-                : `CONNECT & BUY ${solAmount} SOL`
+                ? 'Connect & Test Sign (0.001 SOL)'
+                : `Connect & Swap ${solAmount} SOL`
               : isDevnet
-                ? 'SIGN DEVNET TEST (0.001 SOL)'
-                : `BUY ${solAmount} SOL · ${symbol.toUpperCase()}`}
+                ? 'Sign Devnet Test (0.001 SOL)'
+                : `Swap ${solAmount} SOL → ${symbol.toUpperCase()}`}
           </Text>
         )}
       </Pressable>
@@ -138,40 +194,8 @@ export function OneTapSwapPanel({ tokenAddress, symbol }: OneTapSwapPanelProps) 
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: PALETTE.surface,
-    borderColor: PALETTE.borderSubtle,
-    borderWidth: 1,
-    borderRadius: RADII.card,
-    padding: SPACING.lg,
+  wrap: {
     gap: SPACING.md,
-  },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  title: {
-    fontFamily: FONTS.bold,
-    fontSize: 16,
-    color: PALETTE.textPrimary,
-  },
-  routePill: {
-    backgroundColor: PALETTE.primarySoft,
-    borderRadius: RADII.pill,
-    paddingHorizontal: SPACING.sm,
-    paddingVertical: SPACING.xs,
-  },
-  routePillDevnet: {
-    backgroundColor: PALETTE.warningSoft,
-  },
-  routeTag: {
-    fontFamily: FONTS.bold,
-    color: PALETTE.primary,
-    fontSize: 12,
-  },
-  routeTagDevnet: {
-    color: PALETTE.warning,
   },
   presetsRow: {
     flexDirection: 'row',
@@ -179,7 +203,7 @@ const styles = StyleSheet.create({
   },
   presetPill: {
     flex: 1,
-    backgroundColor: PALETTE.canvas,
+    backgroundColor: PALETTE.surface,
     borderRadius: RADII.pill,
     paddingVertical: SPACING.sm,
     alignItems: 'center',
@@ -196,45 +220,128 @@ const styles = StyleSheet.create({
   presetTextActive: {
     color: PALETTE.canvas,
   },
-  quoteBox: {
-    backgroundColor: PALETTE.canvas,
-    borderRadius: RADII.md,
-    padding: SPACING.md,
+  swapStack: {
+    gap: SPACING.sm,
+    position: 'relative',
+  },
+  legCard: {
+    backgroundColor: PALETTE.surface,
+    borderRadius: RADII.card,
+    padding: SPACING.lg,
+    gap: SPACING.md,
+  },
+  legHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  legLabel: {
+    fontFamily: FONTS.medium,
+    fontSize: 13,
+    color: PALETTE.textSecondary,
+  },
+  estUsd: {
+    fontFamily: FONTS.semiBold,
+    fontSize: 12,
+    color: PALETTE.textSecondary,
+    fontVariant: ['tabular-nums'],
+  },
+  routePill: {
+    backgroundColor: PALETTE.primarySoft,
+    borderRadius: RADII.pill,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: 3,
+  },
+  routePillDevnet: {
+    backgroundColor: PALETTE.warningSoft,
+  },
+  routeTag: {
+    fontFamily: FONTS.bold,
+    color: PALETTE.primaryText,
+    fontSize: 11,
+  },
+  routeTagDevnet: {
+    color: PALETTE.warning,
+  },
+  legMain: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: SPACING.md,
+  },
+  bigAmount: {
+    flex: 1,
+    fontFamily: FONTS.extraBold,
+    fontSize: 28,
+    color: PALETTE.textPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  tokenPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.sm,
+    backgroundColor: PALETTE.surfacePressed,
+    borderRadius: RADII.pill,
+    paddingVertical: 6,
+    paddingLeft: 6,
+    paddingRight: SPACING.md,
+  },
+  tokenPillText: {
+    fontFamily: FONTS.bold,
+    fontSize: 14,
+    color: PALETTE.textPrimary,
+  },
+  swapIconBadge: {
+    position: 'absolute',
+    alignSelf: 'center',
+    top: '50%',
+    marginTop: -18,
+    zIndex: 2,
+    width: 36,
+    height: 36,
+    borderRadius: RADII.pill,
+    backgroundColor: PALETTE.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  devnetNote: {
+    fontFamily: FONTS.regular,
+    color: PALETTE.textSecondary,
+    fontSize: 13,
+    lineHeight: 18,
   },
   quoteLoading: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: SPACING.sm,
-  },
-  quoteStats: {
-    gap: SPACING.xs,
-  },
-  quoteText: {
-    fontFamily: FONTS.bold,
-    color: PALETTE.textPrimary,
-    fontSize: 14,
-    fontVariant: ['tabular-nums'],
-  },
-  quoteSub: {
-    ...TYPOGRAPHY.microLabel,
-    color: PALETTE.textSecondary,
-    fontVariant: ['tabular-nums'],
+    paddingVertical: SPACING.xs,
   },
   quoteMuted: {
-    fontFamily: FONTS.regular,
+    fontFamily: FONTS.medium,
     color: PALETTE.textSecondary,
-    fontSize: 12,
-    lineHeight: 18,
+    fontSize: 14,
   },
   quoteError: {
     fontFamily: FONTS.medium,
     color: PALETTE.warning,
+    fontSize: 13,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: SPACING.xs,
+  },
+  metaText: {
+    fontFamily: FONTS.medium,
     fontSize: 12,
+    color: PALETTE.textSecondary,
+    fontVariant: ['tabular-nums'],
   },
   ctaPill: {
     backgroundColor: PALETTE.primary,
     borderRadius: RADII.pill,
-    paddingVertical: SPACING.lg,
+    minHeight: 50,
+    paddingVertical: SPACING.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -244,9 +351,7 @@ const styles = StyleSheet.create({
   ctaText: {
     fontFamily: FONTS.extraBold,
     color: PALETTE.onPrimary,
-    fontSize: 14,
-    letterSpacing: 0.4,
-    fontVariant: ['tabular-nums'],
+    fontSize: 15,
   },
   errorText: {
     fontFamily: FONTS.semiBold,
@@ -265,7 +370,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   successLink: {
-    fontFamily: FONTS.regular,
+    fontFamily: FONTS.medium,
     color: PALETTE.textPrimary,
     fontSize: 12,
     textDecorationLine: 'underline',
