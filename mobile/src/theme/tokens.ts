@@ -11,10 +11,14 @@ export const PALETTE = {
   onPrimary: '#09090B',
   positive: '#16A34A',
   positiveSoft: 'rgba(22, 163, 74, 0.14)',
-  warning: '#B45309',
+  onPositive: '#FFFFFF',
+  warning: '#F59E0B',
+  warningText: '#B45309',
   warningSoft: 'rgba(245, 158, 11, 0.16)',
+  onWarning: '#09090B',
   negative: '#DC2626',
   negativeSoft: 'rgba(220, 38, 38, 0.12)',
+  onNegative: '#FFFFFF',
 } as const
 
 export const FONTS = {

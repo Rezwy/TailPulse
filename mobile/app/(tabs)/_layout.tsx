@@ -2,11 +2,11 @@ import React from 'react'
 import { Tabs } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { FONTS, PALETTE, SPACING } from '@/src/theme/tokens'
+import { FONTS, PALETTE } from '@/src/theme/tokens'
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets()
-  const bottomInset = Math.max(SPACING.xl, insets.bottom)
+  const bottomInset = Math.max(4, insets.bottom)
 
   return (
     <Tabs
@@ -16,8 +16,8 @@ export default function TabsLayout() {
           backgroundColor: PALETTE.canvas,
           borderTopColor: PALETTE.borderSubtle,
           borderTopWidth: 1,
-          height: 62 + bottomInset,
-          paddingTop: SPACING.sm,
+          height: 48 + bottomInset,
+          paddingTop: 5,
           paddingBottom: bottomInset,
         },
         tabBarItemStyle: {
@@ -26,14 +26,14 @@ export default function TabsLayout() {
         },
         tabBarIconStyle: {
           marginTop: 0,
-          marginBottom: 2,
+          marginBottom: 1,
         },
         tabBarActiveTintColor: PALETTE.textPrimary,
         tabBarInactiveTintColor: PALETTE.textSecondary,
         tabBarLabelStyle: {
           fontFamily: FONTS.bold,
-          fontSize: 12,
-          lineHeight: 16,
+          fontSize: 11,
+          lineHeight: 14,
           includeFontPadding: false,
         },
       }}
@@ -45,7 +45,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'pulse' : 'pulse-outline'}
-              size={22}
+              size={20}
               color={focused ? PALETTE.textPrimary : PALETTE.textSecondary}
             />
           ),
@@ -58,7 +58,7 @@ export default function TabsLayout() {
           tabBarIcon: ({ focused }) => (
             <Ionicons
               name={focused ? 'star' : 'star-outline'}
-              size={21}
+              size={19}
               color={focused ? PALETTE.textPrimary : PALETTE.textSecondary}
             />
           ),

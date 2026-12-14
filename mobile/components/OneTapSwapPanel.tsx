@@ -150,7 +150,7 @@ export function OneTapSwapPanel({
             style={[
               styles.metaText,
               highImpact && { color: PALETTE.negative, fontFamily: FONTS.bold },
-              medImpact && { color: PALETTE.warning, fontFamily: FONTS.semiBold },
+              medImpact && { color: PALETTE.warningText, fontFamily: FONTS.semiBold },
             ]}
           >
             {highImpact ? `High Price Impact ${impactPct.toFixed(2)}%` : `Price Impact ${impactPct.toFixed(2)}%`}
@@ -247,21 +247,21 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
   },
   routePill: {
-    backgroundColor: PALETTE.primarySoft,
+    backgroundColor: PALETTE.primary,
     borderRadius: RADII.pill,
     paddingHorizontal: SPACING.sm,
     paddingVertical: 3,
   },
   routePillDevnet: {
-    backgroundColor: PALETTE.warningSoft,
+    backgroundColor: PALETTE.textPrimary,
   },
   routeTag: {
     fontFamily: FONTS.bold,
-    color: PALETTE.primaryText,
+    color: PALETTE.onPrimary,
     fontSize: 11,
   },
   routeTagDevnet: {
-    color: PALETTE.warning,
+    color: PALETTE.primary,
   },
   legMain: {
     flexDirection: 'row',
@@ -323,7 +323,7 @@ const styles = StyleSheet.create({
   },
   quoteError: {
     fontFamily: FONTS.medium,
-    color: PALETTE.warning,
+    color: PALETTE.warningText,
     fontSize: 13,
   },
   metaRow: {
@@ -359,19 +359,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   successBox: {
-    backgroundColor: PALETTE.positiveSoft,
+    backgroundColor: PALETTE.positive,
     borderRadius: RADII.md,
     padding: SPACING.md,
     gap: SPACING.xs,
   },
   successTitle: {
     fontFamily: FONTS.bold,
-    color: PALETTE.positive,
+    color: PALETTE.onPositive,
     fontSize: 12,
   },
   successLink: {
     fontFamily: FONTS.medium,
-    color: PALETTE.textPrimary,
+    color: PALETTE.onPositive,
     fontSize: 12,
     textDecorationLine: 'underline',
   },

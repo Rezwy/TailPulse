@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
-import { healthColor, healthDisplayLabel } from '@/src/theme'
+import { healthBgColor, healthDisplayLabel, healthTextColor } from '@/src/theme'
 import { FONTS, PALETTE, RADII, SPACING, TYPOGRAPHY } from '@/src/theme/tokens'
 import { formatAgeHours, formatUsd } from '@/src/format'
 import type { TokenRiskDetail } from '@/src/types'
@@ -17,14 +17,17 @@ function authorityState(disabled: boolean | null): {
   if (disabled === false) {
     return { text: 'Active', color: PALETTE.negative, icon: 'alert-circle' }
   }
-  return { text: 'Unverified', color: PALETTE.primaryText, icon: 'help-circle' }
+  return { text: 'Unverified', color: PALETTE.warningText, icon: 'help-circle' }
 }
 
 export function HealthGauge({ detail }: { detail: TokenRiskDetail }) {
   const { healthScore } = detail
-  const dotColor = healthColor(healthScore.label)
+  const badgeBg = healthBgColor(healthScore.label)
+  const badgeText = healthTextColor(healthScore.label)
   const isHighRisk = healthScore.label === 'HIGH_RISK'
   const barColor = isHighRisk ? PALETTE.negative : PALETTE.primary
+  const warningBg = isHighRisk ? PALETTE.negative : PALETTE.warning
+  const warningTextColor = isHighRisk ? PALETTE.onNegative : PALETTE.onWarning
 
   const liqFdvPct =
     detail.fdvUsd && detail.fdvUsd > 0 ? `${((detail.liquidityUsd / detail.fdvUsd) * 100).toFixed(1)}%` : '—'
@@ -46,9 +49,8 @@ export function HealthGauge({ detail }: { detail: TokenRiskDetail }) {
           </View>
         </View>
 
-        <View style={[styles.labelPill, isHighRisk && { backgroundColor: PALETTE.negativeSoft }]}>
-          <View style={[styles.statusDot, { backgroundColor: dotColor }]} />
-          <Text style={[styles.labelText, isHighRisk && { color: PALETTE.negative }]}>
+        <View style={[styles.labelPill, { backgroundColor: badgeBg }]}>
+          <Text style={[styles.labelText, { color: badgeText }]}>
             {healthDisplayLabel(healthScore.label)}
           </Text>
         </View>
@@ -97,11 +99,11 @@ export function HealthGauge({ detail }: { detail: TokenRiskDetail }) {
       </View>
 
       {healthScore.warnings.length > 0 ? (
-        <View style={styles.warningsBox}>
+        <View style={[styles.warningsBox, { backgroundColor: warningBg }]}>
           {healthScore.warnings.map((w) => (
             <View key={w} style={styles.warningRow}>
-              <Ionicons name="alert-circle" size={15} color={PALETTE.primary} />
-              <Text style={styles.warningText}>{w}</Text>
+              <Ionicons name="alert-circle" size={15} color={warningTextColor} />
+              <Text style={[styles.warningText, { color: warningTextColor }]}>{w}</Text>
             </View>
           ))}
         </View>
@@ -151,21 +153,13 @@ const styles = StyleSheet.create({
   labelPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: PALETTE.canvas,
     paddingHorizontal: SPACING.md,
     paddingVertical: 6,
-    borderRadius: RADII.pill,
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
     borderRadius: RADII.pill,
   },
   labelText: {
     fontFamily: FONTS.bold,
     fontSize: 12,
-    color: PALETTE.textPrimary,
   },
   barTrack: {
     height: 8,

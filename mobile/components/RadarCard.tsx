@@ -3,7 +3,7 @@ import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'r
 import { Ionicons } from '@expo/vector-icons'
 import { TokenAvatar } from '@/components/TokenAvatar'
 import { useQuickSwap } from '@/src/hooks/useQuickSwap'
-import { healthBgColor, healthColor, healthDisplayLabel } from '@/src/theme'
+import { healthBgColor, healthDisplayLabel, healthTextColor } from '@/src/theme'
 import { FONTS, PALETTE, RADII, SPACING } from '@/src/theme/tokens'
 import { formatPct, formatUsd } from '@/src/format'
 import type { RadarItem } from '@/src/types'
@@ -32,7 +32,7 @@ export function RadarCard({ item, isWatched, isFirst = false, isLast = false, on
   const { isDevnet, executing, txSignature, txError, getExplorerUrl, executeSwap } = useQuickSwap()
 
   const isPositive = item.priceChangeH1 >= 0
-  const badgeColor = healthColor(item.quickHealthLabel)
+  const badgeColor = healthTextColor(item.quickHealthLabel)
   const badgeBg = healthBgColor(item.quickHealthLabel)
 
   return (
@@ -211,13 +211,15 @@ const styles = StyleSheet.create({
   ratioPill: {
     borderRadius: RADII.pill,
     paddingHorizontal: SPACING.sm,
-    paddingVertical: 4,
-    backgroundColor: PALETTE.surfacePressed,
+    paddingVertical: 3,
+    backgroundColor: PALETTE.canvas,
+    borderWidth: 1,
+    borderColor: PALETTE.borderSubtle,
   },
   ratioText: {
     fontFamily: FONTS.bold,
     fontSize: 11,
-    color: PALETTE.primaryText,
+    color: PALETTE.textPrimary,
     fontVariant: ['tabular-nums'],
   },
   actionsGroup: {
@@ -252,7 +254,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   txSuccessPill: {
-    backgroundColor: PALETTE.positiveSoft,
+    backgroundColor: PALETTE.positive,
     borderRadius: RADII.pill,
     paddingVertical: SPACING.xs,
     paddingHorizontal: SPACING.md,
@@ -260,7 +262,7 @@ const styles = StyleSheet.create({
   },
   txSuccessText: {
     fontFamily: FONTS.bold,
-    color: PALETTE.positive,
+    color: PALETTE.onPositive,
     fontSize: 12,
   },
 })

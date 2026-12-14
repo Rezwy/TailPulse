@@ -38,11 +38,22 @@ export function healthColor(label: HealthLabel): string {
 export function healthBgColor(label: HealthLabel): string {
   switch (label) {
     case 'SOLID':
-      return PALETTE.positiveSoft
+      return PALETTE.positive
     case 'CAUTION':
-      return PALETTE.warningSoft
+      return PALETTE.warning
     case 'HIGH_RISK':
-      return PALETTE.negativeSoft
+      return PALETTE.negative
+  }
+}
+
+export function healthTextColor(label: HealthLabel): string {
+  switch (label) {
+    case 'SOLID':
+      return PALETTE.onPositive
+    case 'CAUTION':
+      return PALETTE.onWarning
+    case 'HIGH_RISK':
+      return PALETTE.onNegative
   }
 }
 

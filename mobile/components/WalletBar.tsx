@@ -130,17 +130,21 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.sm,
     borderRadius: RADII.pill,
     backgroundColor: PALETTE.surface,
+    borderWidth: 1,
+    borderColor: PALETTE.borderSubtle,
   },
   netPillDevnet: {
-    backgroundColor: PALETTE.warningSoft,
+    backgroundColor: PALETTE.textPrimary,
+    borderColor: PALETTE.textPrimary,
   },
   netText: {
-    fontFamily: FONTS.semiBold,
-    color: PALETTE.textSecondary,
+    fontFamily: FONTS.extraBold,
+    color: PALETTE.textPrimary,
     fontSize: 12,
   },
   netTextDevnet: {
-    color: PALETTE.warning,
+    fontFamily: FONTS.extraBold,
+    color: PALETTE.primary,
   },
   walletPill: {
     backgroundColor: PALETTE.primary,
@@ -153,12 +157,14 @@ const styles = StyleSheet.create({
   walletPillConnected: {
     backgroundColor: PALETTE.surface,
     paddingHorizontal: SPACING.md,
+    borderWidth: 1,
+    borderColor: PALETTE.borderSubtle,
   },
   pillPressed: {
     opacity: 0.85,
   },
   walletText: {
-    fontFamily: FONTS.bold,
+    fontFamily: FONTS.extraBold,
     color: PALETTE.onPrimary,
     fontSize: 12,
   },
@@ -168,13 +174,13 @@ const styles = StyleSheet.create({
     gap: SPACING.sm,
   },
   walletTextConnected: {
-    fontFamily: FONTS.bold,
+    fontFamily: FONTS.extraBold,
     color: PALETTE.textPrimary,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
   },
   balanceText: {
-    fontFamily: FONTS.bold,
+    fontFamily: FONTS.extraBold,
     color: PALETTE.primaryText,
     fontSize: 12,
     fontVariant: ['tabular-nums'],
