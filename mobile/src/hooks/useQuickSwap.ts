@@ -69,7 +69,7 @@ export interface ExecuteSwapParams {
 }
 
 export function useQuickSwap() {
-  const { account, connect, connection, signTransactions } = useMobileWallet()
+  const { account, connect, connection, signAndSendTransactions } = useMobileWallet()
   const { selectedNetwork, getExplorerUrl } = useNetwork()
   const [executingAmount, setExecutingAmount] = useState<number | null>(null)
   const [txSignature, setTxSignature] = useState<string | null>(null)
@@ -87,7 +87,10 @@ export function useQuickSwap() {
       const activeAccount = account ?? (await connect())
 
       if (isDevnet) {
-        const latestBlockhash = await connection.getLatestBlockhash('confirmed')
+        const {
+          context: { slot },
+          value: latestBlockhash,
+        } = await connection.getLatestBlockhashAndContext('confirmed')
 
         const msg = new TransactionMessage({
           payerKey: activeAccount.publicKey,
@@ -102,12 +105,7 @@ export function useQuickSwap() {
         }).compileToV0Message()
 
         const tx = new VersionedTransaction(msg)
-        const signedTx = await signTransactions(tx)
-        const sig = await connection.sendRawTransaction(signedTx.serialize(), {
-          skipPreflight: false,
-          preflightCommitment: 'confirmed',
-          maxRetries: 3,
-        })
+        const sig = await signAndSendTransactions(tx, Math.max(0, slot - 20))
 
         await confirmSignatureByPolling(connection, sig, latestBlockhash.lastValidBlockHeight)
         await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
@@ -128,23 +126,24 @@ export function useQuickSwap() {
         throw new Error('Unable to fetch Jupiter quote for this token')
       }
 
-      const [{ swapTransaction }, latestBlockhash] = await Promise.all([
+      const [
+        { swapTransaction },
+        {
+          context: { slot },
+          value: latestBlockhash,
+        },
+      ] = await Promise.all([
         fetchSwapTransaction({
           quoteResponse: quote.quoteResponse,
           userPublicKey: activeAccount.publicKey.toBase58(),
         }),
-        connection.getLatestBlockhash('confirmed'),
+        connection.getLatestBlockhashAndContext('confirmed'),
       ])
 
       const txBytes = decodeBase64(swapTransaction)
       const tx = VersionedTransaction.deserialize(txBytes)
 
-      const signedTx = await signTransactions(tx)
-      const sig = await connection.sendRawTransaction(signedTx.serialize(), {
-        skipPreflight: false,
-        preflightCommitment: 'confirmed',
-        maxRetries: 3,
-      })
+      const sig = await signAndSendTransactions(tx, Math.max(0, slot - 20))
 
       await confirmSignatureByPolling(connection, sig, latestBlockhash.lastValidBlockHeight + 60)
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
