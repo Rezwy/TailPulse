@@ -80,7 +80,15 @@ eas build -p android --profile preview
 
 ---
 
+## Screenshots
+
+| Radar (Anomalies) | Fresh Pools | Token Detail & MWA Swap | Watchlist & Alerts |
+| :---: | :---: | :---: | :---: |
+| ![Radar Anomalies](docs/screenshots/radar-anomalies.jpeg) | ![New Pools](docs/screenshots/radar-new-pools.jpeg) | ![Token Detail & Swap](docs/screenshots/token-detail-swap.jpeg) | ![Watchlist & Alerts](docs/screenshots/watchlist-alerts.jpeg) |
+
+---
+
 ## Installable APK & Demo
 
-- **Android APK:** *(Upload final `.apk` from EAS Build to GitHub Releases and link here before submission)*
+- **Android APK (GitHub Releases):** [Download TailPulse APK (`v1.0.0`)](https://github.com/Rezwy/TailPulse/releases/latest)
 - **Demo Video:** *(Link <= 3 minute demo video showing live CoinGecko data + MWA connect/sign flow)*
