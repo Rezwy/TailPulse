@@ -43,7 +43,7 @@ TailPulse uses the CoinGecko Pro/Analyst Onchain API (`https://pro-api.coingecko
 - **Mobile Wallet Adapter (MWA):** Uses `@wallet-ui/react-native-web3js` (`MobileWalletProvider` & `useMobileWallet`) for native wallet authorization, balance queries, and `signAndSendTransactions` on Android wallets (Phantom, Solflare, Backpack, Seeker).
 - **One-Tap Execution:** Quick SOL presets (`0.01`, `0.05`, `0.1`, `0.25 SOL`) fetch Jupiter swap quotes and deserialize `VersionedTransaction` payloads for single-tap MWA signing.
 - **Devnet & Mainnet Switch:** Includes a 1-tap `MAINNET / DEVNET` switch in the header so judges and testers can verify MWA signing risk-free on Devnet or execute real Jupiter swaps on Mainnet.
-- **Mobile-Native UX:** High-contrast dark terminal layout for thumb use, haptic feedback (`expo-haptics`), and on-device Watchlist alert monitoring.
+- **Mobile-Native UX:** High-contrast mobile layout for thumb use, haptic feedback (`expo-haptics`), and on-device Watchlist alert monitoring.
 
 ---
 
@@ -90,5 +90,5 @@ eas build -p android --profile preview
 
 ## Installable APK & Demo
 
-- **Android APK (GitHub Releases):** [Download TailPulse APK (`v1.0.0`)](https://github.com/Rezwy/TailPulse/releases/latest)
-- **Demo Video:** *(Link <= 3 minute demo video showing live CoinGecko data + MWA connect/sign flow)*
+- **Android APK & Demo Video (Google Drive):** [TailPulse Release Folder (`v1.0.0` APK + 1m31s Demo Video)](https://drive.google.com/drive/folders/1skOlpnJ2cklKFcr7nPuA5VadDWDdrs22?usp=sharing)
+  - Includes the installable Android `.apk` (configured with the live Vercel proxy) and a 1m31s end-to-end demo video showing live CoinGecko data + native MWA Connect & Sign in Phantom + Solana Explorer verification.
